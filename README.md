@@ -23,6 +23,8 @@ AI-assisted development included initial project generation, an independent requ
 
 ## Verified on Windows
 
-- Ran `python alerts.py disk_usage.csv rules.json` successfully; it generated four alerts covering all four rule types, sorted by date and numeric rule ID.
-- Ran `python -m unittest discover -s tests -v`: 24 tests passed, 0 failed.
-- Ran `python alerts.py --help` successfully.
+- `python -m unittest discover -s tests -v`: 46 tests passed, 0 failed.
+- `python alerts.py disk_usage.csv rules.json`: ran successfully and generated four alerts covering all four rule types, sorted by date and numeric rule ID.
+- `python alerts.py --help`: executed successfully.
+- Missing CSV and missing JSON inputs produce the expected error diagnostics.
+- No-alert scenario: exit code 0; stdout and stderr were empty. The original input files remained unchanged.

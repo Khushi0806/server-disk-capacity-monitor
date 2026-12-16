@@ -23,6 +23,14 @@ class DaysToFullTests(unittest.TestCase):
         self.assertEqual([a.date.isoformat() for a in alerts], ["2026-01-03"])
         self.assertEqual(alerts[0].message, "days_to_full <= 8d (8d)")
 
+    def test_fractional_days_to_full_display_is_floored(self):
+        alerts = evaluate_rules(rows([
+            ("2026-01-01", 45, 100, 1), ("2026-01-02", 55, 100, 1),
+            ("2026-01-03", 75, 100, 1),
+        ]), [rule("days_to_full", lookback_days=2, max_days_left=2)])
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0].message, "days_to_full <= 2d (1d)")
+
     def test_zero_average_growth_does_not_predict(self):
         alerts = evaluate_rules(rows([
             ("2026-01-01", 50, 100, 1), ("2026-01-02", 60, 100, 1),

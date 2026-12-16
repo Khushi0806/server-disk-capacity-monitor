@@ -25,3 +25,11 @@ These are concise records of prompts actually issued in this conversation, not u
 **Purpose:** Make focused corrections while preserving architecture and verify the result.
 
 **Outcome:** The implementation now includes zero and negative changes in the days-to-full arithmetic mean and requires positive mean growth to predict. The formatter uses single-space field separators. Regression tests cover mixed, zero, and negative means; insufficient history; missing transitions; multiple hosts/rules; header-only CSV; and exact sample CLI output. README and prompt records were updated. Final command results are reported in the completion message.
+
+## 4. Test coverage checklist audit
+
+**Prompt used:** “Compare the complete source and current tests against the detailed loader, rule, formatter, and CLI coverage checklist. Categorize covered, partial, and missing cases; add only genuine gaps; make the smallest production fix only if a test exposes a real defect; then run the full test suite and report verified counts.”
+
+**Purpose:** Add meaningful coverage for overlooked input validation, rule boundaries/state, ordering, and CLI error paths without duplicating existing tests.
+
+**Outcome:** Added cases for CSV encoding/header/row edge cases, JSON schema and duplicate keys, additional rule-state boundaries, ID ordering, multi-host behavior, and CLI error handling. The audit exposed acceptance of duplicate JSON object keys, whitespace-equivalent CSV headers, and scientific notation in small rule values; those were corrected. Days-to-full alert context now displays whole days rounded down, with a test. One initially incorrect expected alert in a new independent-state test was corrected after the test run showed the rule had not rearmed. The complete suite is run and its final result is reported separately.

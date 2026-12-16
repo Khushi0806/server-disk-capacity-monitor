@@ -10,7 +10,7 @@ From the project root, use `python alerts.py disk_usage.csv rules.json`. For usa
 
 - `utilization_pct`: fires at or above disk use threshold; rearms only below threshold minus hysteresis.
 - `daily_growth_gb`: fires when the minimum daily increase holds for the configured consecutive days; gaps and insufficient growth break the streak.
-- `days_to_full`: divides remaining capacity by the arithmetic mean of all daily changes in the lookback window; predicts only when that mean is positive.
+- `days_to_full`: divides remaining capacity by the arithmetic mean of all daily changes in the lookback window; predicts only when that mean is positive and displays whole days rounded down.
 - `inode_divergence`: fires when inode use minus disk use reaches its threshold after being below it on the previous calendar day.
 
 ## Inputs and assumptions

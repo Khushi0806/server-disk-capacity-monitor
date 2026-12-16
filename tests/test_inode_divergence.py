@@ -5,6 +5,13 @@ from tests.helpers import rows, rule
 
 
 class InodeDivergenceTests(unittest.TestCase):
+    def test_first_day_above_threshold_does_not_fire_and_exact_crossing_does(self):
+        alerts = evaluate_rules(rows([
+            ("2026-01-01", 50, 100, 80.26), ("2026-01-02", 50, 100, 80.26),
+            ("2026-01-03", 50, 100, 50), ("2026-01-04", 50, 100, 80.25),
+        ]), [rule("inode_divergence", min_gap_pct=30.25)])
+        self.assertEqual([a.date.isoformat() for a in alerts], ["2026-01-04"])
+
     def test_crossing_and_rearming(self):
         alerts = evaluate_rules(rows([
             ("2026-01-01", 50, 100, 60), ("2026-01-02", 60, 100, 85),

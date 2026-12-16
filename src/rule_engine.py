@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from decimal import Decimal
+import math
 
 from .models import Alert, RecordsByHost, Rule, UsageRecord
 
@@ -25,6 +27,14 @@ def _alert(rule: Rule, record: UsageRecord, message: str) -> Alert:
     return Alert(record.date, rule.id, record.host, message)
 
 
+def _format_number(value: float | int) -> str:
+    """Render a finite rule value without scientific notation or padding."""
+    rendered = format(Decimal(str(value)), "f")
+    if "." in rendered:
+        rendered = rendered.rstrip("0").rstrip(".")
+    return "0" if rendered in {"", "-0"} else rendered
+
+
 def _evaluate_one(rule: Rule, history: list[UsageRecord]) -> list[Alert]:
     p = rule.parameters
     fired: list[Alert] = []
@@ -39,7 +49,7 @@ def _evaluate_one(rule: Rule, history: list[UsageRecord]) -> list[Alert]:
                 if util < reset_at:
                     active = False
             elif util >= threshold:
-                fired.append(_alert(rule, record, f"utilization_pct >= {threshold:g}%"))
+                fired.append(_alert(rule, record, f"utilization_pct >= {_format_number(threshold)}%"))
                 active = True
     elif rule.type == "daily_growth_gb":
         streak = 0
@@ -54,7 +64,7 @@ def _evaluate_one(rule: Rule, history: list[UsageRecord]) -> list[Alert]:
             else:
                 streak += 1
                 if streak >= required and not active:
-                    fired.append(_alert(rule, record, f"daily_growth_gb >= {p['min_delta_gb']:g}GB ({required}d)"))
+                    fired.append(_alert(rule, record, f"daily_growth_gb >= {_format_number(p['min_delta_gb'])}GB ({required}d)"))
                     active = True
             previous = record
     elif rule.type == "days_to_full":
@@ -81,7 +91,7 @@ def _evaluate_one(rule: Rule, history: list[UsageRecord]) -> list[Alert]:
             )
             condition = predicted is not None and predicted <= p["max_days_left"]
             if condition and not active:
-                fired.append(_alert(rule, record, f"days_to_full <= {p['max_days_left']:g}d ({predicted:g}d)"))
+                fired.append(_alert(rule, record, f"days_to_full <= {_format_number(p['max_days_left'])}d ({math.floor(predicted)}d)"))
             active = bool(condition)
     elif rule.type == "inode_divergence":
         for record in history:
@@ -91,6 +101,6 @@ def _evaluate_one(rule: Rule, history: list[UsageRecord]) -> list[Alert]:
             if condition and consecutive and previous is not None:
                 prior_gap = previous.inode_pct - previous.disk_util_pct
                 if prior_gap < p["min_gap_pct"]:
-                    fired.append(_alert(rule, record, f"inode_divergence >= {p['min_gap_pct']:g}%"))
+                    fired.append(_alert(rule, record, f"inode_divergence >= {_format_number(p['min_gap_pct'])}%"))
             previous = record
     return fired

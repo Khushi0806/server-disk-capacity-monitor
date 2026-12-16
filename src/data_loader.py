@@ -24,6 +24,16 @@ RULE_PARAMETERS: dict[str, tuple[set[str], set[str]]] = {
 }
 
 
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Build a JSON object while rejecting repeated member names."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise InputError(f"duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
 def load_records(path: Path) -> RecordsByHost:
     """Read, validate and date-sort CSV records, rejecting duplicate host-days."""
     try:
@@ -34,7 +44,10 @@ def load_records(path: Path) -> RecordsByHost:
         reader = csv.DictReader(handle, strict=True)
         if reader.fieldnames is None:
             raise InputError("CSV is empty or has no header")
-        if len(reader.fieldnames) != len(set(reader.fieldnames)):
+        if any(not name.strip() for name in reader.fieldnames):
+            raise InputError("CSV contains an empty column name")
+        normalized_headers = [name.strip() for name in reader.fieldnames]
+        if len(normalized_headers) != len(set(normalized_headers)):
             raise InputError("CSV contains duplicate column names")
         missing = CSV_COLUMNS - set(reader.fieldnames)
         if missing:
@@ -85,7 +98,7 @@ def load_rules(path: Path) -> list[Rule]:
     """Load and validate a JSON array of rules with strict per-type parameters."""
     try:
         with path.open("r", encoding="utf-8-sig") as handle:
-            data = json.load(handle)
+            data = json.load(handle, object_pairs_hook=_unique_json_object)
     except json.JSONDecodeError as exc:
         raise InputError(f"invalid JSON at line {exc.lineno}, column {exc.colno}: {exc.msg}") from exc
     if not isinstance(data, list):

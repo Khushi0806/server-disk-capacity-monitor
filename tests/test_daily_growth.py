@@ -15,6 +15,17 @@ class DailyGrowthTests(unittest.TestCase):
         ])
         self.assertEqual([a.date.isoformat() for a in alerts], ["2026-01-03"])
 
+    def test_one_day_streak_fires_on_first_qualifying_transition_only(self):
+        alerts = self.evaluate([
+            ("2026-01-01", 0, 100, 1), ("2026-01-02", 10, 100, 1),
+            ("2026-01-03", 20, 100, 1),
+        ], streak=1)
+        self.assertEqual([a.date.isoformat() for a in alerts], ["2026-01-02"])
+
+    def test_one_snapshot_is_insufficient_for_daily_growth(self):
+        alerts = self.evaluate([("2026-01-01", 10, 100, 1)])
+        self.assertEqual(alerts, [])
+
     def test_insufficient_increase_and_missing_day_break_streak(self):
         alerts = self.evaluate([
             ("2026-01-01", 0, 100, 1), ("2026-01-02", 10, 100, 1),
